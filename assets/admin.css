@@ -48,6 +48,7 @@
 .rp-form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
 .rp-form-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; }
 .rp-form-grid input, .rp-form-grid select, .rp-form-grid textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; width: 100%; box-sizing: border-box; }
+.rp-form-grid input[type="checkbox"], .rp-form-grid input[type="radio"] { width: auto; flex-shrink: 0; margin: 0; }
 .rp-inline-check { flex-direction: row !important; align-items: center; gap: 8px; }
 .rp-btn-sm { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #0f172a; text-decoration: none; display: inline-block; }
 .rp-btn-danger { border-color: #fda4af; color: #be123c; background: #fff1f2; }
