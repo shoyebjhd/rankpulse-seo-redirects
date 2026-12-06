@@ -35,6 +35,10 @@
 .rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .rp-table th { text-align: left; padding: 9px 10px; border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .rp-table td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+#rp-audit-table th:nth-child(1), #rp-audit-table td:nth-child(1) { width: 24%; max-width: 240px; }
+#rp-audit-table th:nth-child(2), #rp-audit-table td:nth-child(2) { width: 32%; min-width: 220px; }
+#rp-audit-table th:nth-child(3), #rp-audit-table td:nth-child(3) { width: 34%; min-width: 260px; }
+#rp-audit-table th:nth-child(4), #rp-audit-table td:nth-child(4) { width: 10%; white-space: nowrap; }
 .rp-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; font-size: 12.5px; box-sizing: border-box; }
 .rp-px-meter { font-size: 11px; color: #64748b; margin-top: 3px; font-family: monospace; }
 .rp-form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
