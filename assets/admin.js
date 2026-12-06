@@ -8,7 +8,7 @@
     if (!toast) return;
     toast.textContent = msg;
     toast.classList.add('is-visible');
-    setTimeout(function () { toast.classList.remove('is-visible'); }, 2500);
+    setTimeout(function () { toast.classList.remove('is-visible'); }, 2600);
   }
 
   function postAjax(action, params, cb) {
@@ -44,20 +44,106 @@
     });
   });
 
+  document.querySelectorAll('.rp-meta-title, .rp-meta-desc').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var meter = inp.nextElementSibling ? inp.nextElementSibling.querySelector('span') : null;
+      if (!meter) return;
+      var isTitle = inp.classList.contains('rp-meta-title');
+      var px = Math.round((inp.value || '').length * (isTitle ? 9 : 6));
+      meter.textContent = px + 'px / ' + (isTitle ? '580px' : '920px');
+    });
+  });
+
   document.querySelectorAll('.rp-save-meta-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var row = btn.closest('.rp-audit-row');
       if (!row) return;
-      var pid = row.getAttribute('data-post');
-      var mt = row.querySelector('.rp-meta-title').value;
-      var md = row.querySelector('.rp-meta-desc').value;
       btn.disabled = true;
-      postAjax('rankpulse_save_meta', { post_id: pid, meta_title: mt, meta_desc: md }, function (res) {
+      postAjax('rankpulse_save_meta', {
+        post_id: row.getAttribute('data-post'),
+        meta_title: row.querySelector('.rp-meta-title').value,
+        meta_desc: row.querySelector('.rp-meta-desc').value
+      }, function (res) {
         btn.disabled = false;
         showToast((res && res.data && res.data.message) || 'Saved');
       });
     });
   });
+
+  var autoFillBtn = document.getElementById('rp-autofill-btn');
+  if (autoFillBtn) {
+    autoFillBtn.addEventListener('click', function () {
+      autoFillBtn.disabled = true;
+      postAjax('rankpulse_autofill_desc', {}, function (res) {
+        autoFillBtn.disabled = false;
+        showToast((res && res.data && res.data.message) || 'Done');
+        if (res && res.success && res.data && res.data.filled > 0) {
+          setTimeout(function () { window.location.reload(); }, 500);
+        }
+      });
+    });
+  }
+
+  var linkRuleForm = document.getElementById('rp-link-rule-form');
+  if (linkRuleForm) {
+    linkRuleForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(linkRuleForm);
+      var data = {};
+      fd.forEach(function (v, k) { data[k] = v; });
+      postAjax('rankpulse_save_link_rule', data, function (res) {
+        showToast((res && res.data && res.data.message) || 'Saved');
+        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
+      });
+    });
+  }
+
+  document.querySelectorAll('.rp-del-lr-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      postAjax('rankpulse_delete_link_rule', { id: btn.getAttribute('data-id') }, function (res) {
+        showToast((res && res.data && res.data.message) || 'Removed');
+        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
+      });
+    });
+  });
+
+  document.querySelectorAll('.rp-prefill-link-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kwEl = document.getElementById('rp-kw-input');
+      var tgtEl = document.getElementById('rp-kw-target');
+      if (kwEl) kwEl.value = btn.getAttribute('data-kw') || '';
+      if (tgtEl) tgtEl.value = btn.getAttribute('data-url') || '';
+      showToast('Prefilled keyword & target path in Internal Link form.');
+    });
+  });
+
+  var linkCfgForm = document.getElementById('rp-link-cfg-form');
+  if (linkCfgForm) {
+    linkCfgForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(linkCfgForm);
+      var data = {};
+      fd.forEach(function (v, k) { data[k] = v; });
+      postAjax('rankpulse_save_link_cfg', data, function (res) {
+        showToast((res && res.data && res.data.message) || 'Saved');
+      });
+    });
+  }
+
+  var schemaForm = document.getElementById('rp-schema-form');
+  if (schemaForm) {
+    schemaForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(schemaForm);
+      var data = {};
+      fd.forEach(function (v, k) { data[k] = v; });
+      postAjax('rankpulse_save_schema', data, function (res) {
+        showToast((res && res.data && res.data.message) || 'Saved');
+        var pre = document.getElementById('rp-schema-preview');
+        if (pre && res && res.data && res.data.preview) pre.textContent = res.data.preview;
+      });
+    });
+  }
 
   var redForm = document.getElementById('rp-redirect-form');
   if (redForm) {
@@ -84,10 +170,9 @@
 
   document.querySelectorAll('.rp-fix-404-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var p = btn.getAttribute('data-path');
       var src = document.getElementById('rp-red-src');
       var dest = document.getElementById('rp-red-dest');
-      if (src) src.value = p || '';
+      if (src) src.value = btn.getAttribute('data-path') || '';
       if (dest) dest.focus();
       showToast('Loaded 404 path into redirect form.');
     });

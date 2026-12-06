@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       RankPulse
  * Plugin URI:        https://eosite.com/open-source/
- * Description:       Technical SEO powerhouse replacing bulky redirect & bloat plugins: live SERP pixel/character bulk meta title & description auditor (SEOPress, Yoast, Rank Math & Core compatible), lightweight 301/302 redirect engine with live 404 monitor, and zero-bloat Disable Comments & head cleanup suite.
- * Version:           1.0.0
+ * Description:       Complete technical SEO suite replacing multiple heavy plugins: Bulk SERP Meta Pixel Auditor (SEOPress/Yoast/Rank Math sync), Automated Internal Linking & Orphan Detector, JSON-LD Schema.org Graph Builder, Pre-Query 301 Redirects with 404 Monitor, and Disable Comments & Head Bloat Cleaner.
+ * Version:           2.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RANKPULSE_VERSION', '1.0.0' );
+define( 'RANKPULSE_VERSION', '2.0.0' );
 define( 'RANKPULSE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RANKPULSE_URL', plugin_dir_url( __FILE__ ) );
 define( 'RANKPULSE_BASENAME', plugin_basename( __FILE__ ) );
@@ -26,6 +26,8 @@ define( 'RANKPULSE_OPT_REDIRECTS', 'rankpulse_redirects' );
 define( 'RANKPULSE_OPT_404', 'rankpulse_404_log' );
 
 require_once RANKPULSE_PATH . 'includes/class-rankpulse-audit.php';
+require_once RANKPULSE_PATH . 'includes/class-rankpulse-linker.php';
+require_once RANKPULSE_PATH . 'includes/class-rankpulse-schema.php';
 require_once RANKPULSE_PATH . 'includes/class-rankpulse-redirects.php';
 require_once RANKPULSE_PATH . 'includes/class-rankpulse-hygiene.php';
 require_once RANKPULSE_PATH . 'includes/class-rankpulse-admin.php';
@@ -88,6 +90,8 @@ function rankpulse_action_links( $links ) {
 add_filter( 'plugin_action_links_' . RANKPULSE_BASENAME, 'rankpulse_action_links' );
 
 RankPulse_Audit::init();
+RankPulse_Linker::init();
+RankPulse_Schema::init();
 RankPulse_Redirects::init();
 RankPulse_Hygiene::init();
 if ( is_admin() ) {
