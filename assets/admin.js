@@ -220,4 +220,48 @@
       a.click();
     });
   }
+
+  var graphCsvBtn = document.getElementById('rp-export-graph-btn');
+  if (graphCsvBtn) {
+    graphCsvBtn.addEventListener('click', function () {
+      var pane = document.querySelector('.rp-pane[data-pane="links"] .rp-panel:nth-child(2) tbody');
+      if (!pane) return;
+      var lines = ['Title,Type,Inbound,Outbound'];
+      pane.querySelectorAll('tr').forEach(function (tr) {
+        var tds = tr.querySelectorAll('td');
+        if (tds.length < 3) return;
+        var title = '"' + (tds[0].querySelector('strong') ? tds[0].querySelector('strong').textContent : '').replace(/"/g, '""') + '"';
+        var typ = '"' + (tds[0].querySelector('.rp-kpi-sub') ? tds[0].querySelector('.rp-kpi-sub').textContent : '').replace(/"/g, '""') + '"';
+        var inv = (tds[1].textContent || '').trim();
+        var outv = (tds[2].textContent || '').trim();
+        lines.push([title, typ, inv, outv].join(','));
+      });
+      var b = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var dl = document.createElement('a');
+      dl.href = URL.createObjectURL(b);
+      dl.download = 'rankpulse-link-graph.csv';
+      dl.click();
+    });
+  }
+
+  var redCsvBtn = document.getElementById('rp-export-redirects-btn');
+  if (redCsvBtn) {
+    redCsvBtn.addEventListener('click', function () {
+      var tbody = document.querySelector('#rp-redirect-form tbody');
+      if (!tbody) { showToast('No active redirect rules to export.'); return; }
+      var lines = ['Source,Target,Code,Hits'];
+      tbody.querySelectorAll('tr').forEach(function (tr) {
+        var codes = tr.querySelectorAll('code');
+        var tds = tr.querySelectorAll('td');
+        if (codes.length >= 2 && tds.length >= 3) {
+          lines.push(['"' + codes[0].textContent.trim() + '"', '"' + codes[1].textContent.trim() + '"', tds[1].textContent.trim(), tds[2].textContent.trim()].join(','));
+        }
+      });
+      var b = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var dl = document.createElement('a');
+      dl.href = URL.createObjectURL(b);
+      dl.download = 'rankpulse-redirects.csv';
+      dl.click();
+    });
+  }
 })();

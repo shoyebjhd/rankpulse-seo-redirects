@@ -492,7 +492,10 @@ class RankPulse_Admin {
 					<div class="rp-panel">
 						<div class="rp-panel-head">
 							<h2><?php esc_html_e( 'Site Link Graph & Orphan Pages Detector', 'rankpulse' ); ?></h2>
-							<span class="rp-kpi-sub"><?php esc_html_e( 'Sorted ascending by Inbound Links', 'rankpulse' ); ?></span>
+							<div class="rp-filters">
+								<span class="rp-kpi-sub"><?php esc_html_e( 'Sorted ascending by Inbound Links', 'rankpulse' ); ?></span>
+								<button type="button" class="rp-btn-sm" id="rp-export-graph-btn"><?php esc_html_e( 'Export Graph CSV', 'rankpulse' ); ?></button>
+							</div>
 						</div>
 						<div class="rp-table-wrap">
 							<table class="rp-table">
@@ -623,7 +626,10 @@ class RankPulse_Admin {
 							</label>
 						</div>
 						<button type="submit" class="rp-btn rp-btn-primary"><?php esc_html_e( 'Save Redirect Rule', 'rankpulse' ); ?></button>
-						<h3 style="margin-top:20px;"><?php esc_html_e( 'Active Redirect Rules', 'rankpulse' ); ?></h3>
+						<div class="rp-panel-head" style="margin-top:20px;">
+							<h3 style="margin:0;"><?php esc_html_e( 'Active Redirect Rules', 'rankpulse' ); ?></h3>
+							<button type="button" class="rp-btn-sm" id="rp-export-redirects-btn"><?php esc_html_e( 'Export 301 CSV', 'rankpulse' ); ?></button>
+						</div>
 						<?php if ( empty( $rules ) ) : ?>
 							<p class="rp-kpi-sub"><?php esc_html_e( 'No redirect rules saved yet.', 'rankpulse' ); ?></p>
 						<?php else : ?>

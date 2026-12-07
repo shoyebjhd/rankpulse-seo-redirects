@@ -4,7 +4,7 @@ Tags: seo audit, internal links, schema markup, redirects, 404 monitor
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,10 @@ No. Internal links are injected safely on read via `the_content` outside HTML ta
 No. Bulk metadata syncs straight into your active SEO plugin's native keys, and Schema JSON-LD output is explicitly opt-in so you never duplicate graphs.
 
 == Changelog ==
+
+= 2.1.0 =
+* Added 1-click CSV export for Site Link Graph / Orphan Detector and active 301 Redirect rules alongside Bulk SERP Meta CSV export.
+* Added premium studio card lift animations, zebra table row highlights, and compact checkbox styling.
 
 = 2.0.0 =
 * Added Automated Internal Linking & Orphan Content Detector (`0 inbound links`), Visual JSON-LD Schema.org `@graph` Builder, 1-Click Bulk Auto-Fill Missing Descriptions, and responsive 5-tab Studio layout.
