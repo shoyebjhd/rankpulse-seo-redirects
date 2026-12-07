@@ -3,7 +3,7 @@
  * Plugin Name:       RankPulse
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Complete technical SEO suite replacing multiple heavy plugins: Bulk SERP Meta Pixel Auditor (SEOPress/Yoast/Rank Math sync), Automated Internal Linking & Orphan Detector, JSON-LD Schema.org Graph Builder, Pre-Query 301 Redirects with 404 Monitor, and Disable Comments & Head Bloat Cleaner.
- * Version:           2.1.0
+ * Version:           2.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RANKPULSE_VERSION', '2.1.0' );
+define( 'RANKPULSE_VERSION', '2.1.1' );
 define( 'RANKPULSE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RANKPULSE_URL', plugin_dir_url( __FILE__ ) );
 define( 'RANKPULSE_BASENAME', plugin_basename( __FILE__ ) );

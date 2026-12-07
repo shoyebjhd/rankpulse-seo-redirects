@@ -66,29 +66,19 @@ class RankPulse_Admin {
 	}
 
 	/**
-	 * Verify AJAX capability & nonce.
-	 */
-	private static function guard_ajax() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
-		}
-		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
-	}
-
-	/**
 	 * AJAX: Update a post's SEO title & description directly without changing its permalink slug.
 	 */
 	public static function ajax_save_meta() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$post_id = absint( wp_unslash( $_POST['post_id'] ?? 0 ) );
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Post not found.', 'rankpulse' ) ), 404 );
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
 		$title = sanitize_text_field( (string) wp_unslash( $_POST['meta_title'] ?? '' ) );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
-		$desc = sanitize_text_field( (string) wp_unslash( $_POST['meta_desc'] ?? '' ) );
+		$desc  = sanitize_text_field( (string) wp_unslash( $_POST['meta_desc'] ?? '' ) );
 
 		$keys = RankPulse_Audit::detect_provider_keys();
 		update_post_meta( $post_id, $keys['title'], $title );
@@ -101,7 +91,10 @@ class RankPulse_Admin {
 	 * AJAX: Auto-populate missing meta descriptions from clean post excerpts (up to 40 posts per batch).
 	 */
 	public static function ajax_autofill_desc() {
-		self::guard_ajax();
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$keys  = RankPulse_Audit::detect_provider_keys();
 		$types = get_post_types( array( 'public' => true ) );
 		unset( $types['attachment'] );
@@ -153,8 +146,10 @@ class RankPulse_Admin {
 	 * AJAX: Save internal keyword auto-link rule cleanly.
 	 */
 	public static function ajax_save_link_rule() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$raw     = wp_unslash( $_POST );
 		$kw      = trim( sanitize_text_field( (string) ( $raw['keyword'] ?? '' ) ) );
 		$target  = trim( sanitize_text_field( (string) ( $raw['target'] ?? '' ) ) );
@@ -180,8 +175,10 @@ class RankPulse_Admin {
 	 * AJAX: Delete internal auto-link rule.
 	 */
 	public static function ajax_delete_link_rule() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$rid   = sanitize_key( (string) wp_unslash( $_POST['id'] ?? '' ) );
 		$rules = RankPulse_Linker::get_rules();
 		unset( $rules[ $rid ] );
@@ -193,8 +190,10 @@ class RankPulse_Admin {
 	 * AJAX: Save global internal linker caps.
 	 */
 	public static function ajax_save_link_cfg() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$raw   = wp_unslash( $_POST );
 		$clean = array(
 			'enabled'          => ! empty( $raw['enabled'] ) ? 1 : 0,
@@ -210,8 +209,10 @@ class RankPulse_Admin {
 	 * AJAX: Save JSON-LD Schema Graph configuration.
 	 */
 	public static function ajax_save_schema() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$raw          = wp_unslash( $_POST );
 		$entity_type  = in_array( $raw['entity_type'] ?? '', array( 'Organization', 'Person', 'LocalBusiness' ), true ) ? $raw['entity_type'] : 'Organization';
 		$article_type = in_array( $raw['article_type'] ?? '', array( 'Article', 'TechArticle', 'BlogPosting', 'None' ), true ) ? $raw['article_type'] : 'Article';
@@ -239,8 +240,10 @@ class RankPulse_Admin {
 	 * AJAX: Save 301/302/410 redirect rule cleanly.
 	 */
 	public static function ajax_save_redirect() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$raw  = wp_unslash( $_POST );
 		$src  = '/' . ltrim( sanitize_text_field( (string) ( $raw['source'] ?? '' ) ), '/' );
 		$dest = sanitize_text_field( (string) ( $raw['target'] ?? '' ) );
@@ -267,8 +270,10 @@ class RankPulse_Admin {
 	 * AJAX: Delete a redirect rule.
 	 */
 	public static function ajax_delete_redirect() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$rid   = sanitize_key( (string) wp_unslash( $_POST['id'] ?? '' ) );
 		$rules = RankPulse_Redirects::get_rules();
 		unset( $rules[ $rid ] );
@@ -280,7 +285,10 @@ class RankPulse_Admin {
 	 * AJAX: Clear logged 404 entries.
 	 */
 	public static function ajax_clear_404() {
-		self::guard_ajax();
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		update_option( RANKPULSE_OPT_404, array(), false );
 		wp_send_json_success( array( 'message' => __( '404 log cleared.', 'rankpulse' ) ) );
 	}
@@ -289,8 +297,10 @@ class RankPulse_Admin {
 	 * AJAX: Save comment & bloat hygiene toggles cleanly.
 	 */
 	public static function ajax_save_hygiene() {
-		self::guard_ajax();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified via guard_ajax().
+		check_ajax_referer( 'rankpulse_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rankpulse' ) ), 403 );
+		}
 		$raw   = wp_unslash( $_POST );
 		$clean = array(
 			'disable_comments' => ! empty( $raw['disable_comments'] ) ? 1 : 0,

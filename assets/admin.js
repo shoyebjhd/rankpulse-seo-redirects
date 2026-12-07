@@ -201,23 +201,35 @@
     });
   }
 
+  function csvCell(val) {
+    var s = String(val == null ? '' : val).trim();
+    if (/^[=+\-@\t\r]/.test(s)) { s = "'" + s; }
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadCsvBlob(filename, lines) {
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   var csvBtn = document.getElementById('rp-export-csv-btn');
   if (csvBtn) {
     csvBtn.addEventListener('click', function () {
       var lines = ['Post ID,Title,SEO Title,Meta Description,Flags'];
       document.querySelectorAll('.rp-audit-row').forEach(function (row) {
-        var pid = row.getAttribute('data-post') || '';
-        var ptitle = '"' + (row.getAttribute('data-title') || '').replace(/"/g, '""') + '"';
-        var mt = '"' + (row.querySelector('.rp-meta-title').value || '').replace(/"/g, '""') + '"';
-        var md = '"' + (row.querySelector('.rp-meta-desc').value || '').replace(/"/g, '""') + '"';
-        var fl = '"' + (row.getAttribute('data-flags') || '') + '"';
+        var pid = csvCell(row.getAttribute('data-post') || '');
+        var ptitle = csvCell(row.getAttribute('data-title') || '');
+        var mt = csvCell((row.querySelector('.rp-meta-title') || {}).value || '');
+        var md = csvCell((row.querySelector('.rp-meta-desc') || {}).value || '');
+        var fl = csvCell(row.getAttribute('data-flags') || '');
         lines.push([pid, ptitle, mt, md, fl].join(','));
       });
-      var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'rankpulse-seo-audit.csv';
-      a.click();
+      downloadCsvBlob('rankpulse-seo-audit.csv', lines);
     });
   }
 
@@ -230,17 +242,13 @@
       pane.querySelectorAll('tr').forEach(function (tr) {
         var tds = tr.querySelectorAll('td');
         if (tds.length < 3) return;
-        var title = '"' + (tds[0].querySelector('strong') ? tds[0].querySelector('strong').textContent : '').replace(/"/g, '""') + '"';
-        var typ = '"' + (tds[0].querySelector('.rp-kpi-sub') ? tds[0].querySelector('.rp-kpi-sub').textContent : '').replace(/"/g, '""') + '"';
-        var inv = (tds[1].textContent || '').trim();
-        var outv = (tds[2].textContent || '').trim();
+        var title = csvCell(tds[0].querySelector('strong') ? tds[0].querySelector('strong').textContent : '');
+        var typ = csvCell(tds[0].querySelector('.rp-kpi-sub') ? tds[0].querySelector('.rp-kpi-sub').textContent : '');
+        var inv = csvCell(tds[1].textContent || '');
+        var outv = csvCell(tds[2].textContent || '');
         lines.push([title, typ, inv, outv].join(','));
       });
-      var b = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      var dl = document.createElement('a');
-      dl.href = URL.createObjectURL(b);
-      dl.download = 'rankpulse-link-graph.csv';
-      dl.click();
+      downloadCsvBlob('rankpulse-link-graph.csv', lines);
     });
   }
 
@@ -254,14 +262,10 @@
         var codes = tr.querySelectorAll('code');
         var tds = tr.querySelectorAll('td');
         if (codes.length >= 2 && tds.length >= 3) {
-          lines.push(['"' + codes[0].textContent.trim() + '"', '"' + codes[1].textContent.trim() + '"', tds[1].textContent.trim(), tds[2].textContent.trim()].join(','));
+          lines.push([csvCell(codes[0].textContent), csvCell(codes[1].textContent), csvCell(tds[1].textContent), csvCell(tds[2].textContent)].join(','));
         }
       });
-      var b = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      var dl = document.createElement('a');
-      dl.href = URL.createObjectURL(b);
-      dl.download = 'rankpulse-redirects.csv';
-      dl.click();
+      downloadCsvBlob('rankpulse-redirects.csv', lines);
     });
   }
 })();
