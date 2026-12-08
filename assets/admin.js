@@ -1,271 +1,314 @@
 (function () {
-  'use strict';
+	'use strict';
 
-  var cfg = window.RankPulseAdmin || {};
-  var toast = document.getElementById('rp-toast');
+	var cfg = typeof EOSITE_RFLOW_ADMIN !== 'undefined' ? EOSITE_RFLOW_ADMIN : null;
+	var toast = document.getElementById('eosite-rflow-toast');
 
-  function showToast(msg) {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('is-visible');
-    setTimeout(function () { toast.classList.remove('is-visible'); }, 2600);
-  }
+	function showToast(msg) {
+		if (!toast || !msg) {
+			return;
+		}
+		toast.textContent = msg;
+		toast.classList.add('is-visible');
+		setTimeout(function () {
+			toast.classList.remove('is-visible');
+		}, 2800);
+	}
 
-  function postAjax(action, params, cb) {
-    var body = new URLSearchParams(Object.assign({ action: action, nonce: cfg.nonce || '' }, params || {}));
-    fetch(cfg.ajaxUrl || window.ajaxurl, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-      body: body.toString()
-    }).then(function (r) { return r.json(); }).then(cb).catch(function () {
-      showToast('Request error.');
-    });
-  }
+	async function postRest(route, payload) {
+		if (!cfg) {
+			return {};
+		}
+		var res = await fetch(cfg.restRoot + route, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-WP-Nonce': cfg.nonce
+			},
+			body: JSON.stringify(payload || {})
+		});
+		return res.json();
+	}
 
-  document.querySelectorAll('.rp-tab').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var target = btn.getAttribute('data-tab');
-      document.querySelectorAll('.rp-tab').forEach(function (t) { t.classList.toggle('is-active', t === btn); });
-      document.querySelectorAll('.rp-pane').forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-pane') === target); });
-    });
-  });
+	function formToObj(form) {
+		var obj = {};
+		form.querySelectorAll('input, select, textarea').forEach(function (el) {
+			if (!el.name) {
+				return;
+			}
+			if (el.type === 'checkbox') {
+				obj[el.name] = el.checked ? 1 : 0;
+			} else {
+				obj[el.name] = el.value;
+			}
+		});
+		return obj;
+	}
 
-  document.querySelectorAll('.rp-filter').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var f = btn.getAttribute('data-filter');
-      document.querySelectorAll('.rp-filter').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-      document.querySelectorAll('.rp-audit-row').forEach(function (row) {
-        var flags = row.getAttribute('data-flags') || '';
-        if (f === 'all') row.style.display = '';
-        else if (f === 'issues') row.style.display = flags.trim() !== '' ? '' : 'none';
-        else row.style.display = flags.indexOf(f) !== -1 ? '' : 'none';
-      });
-    });
-  });
+	// Post Editor Live SERP Preview Metabox
+	var mbTitle = document.getElementById('eosite-rflow-mb-title');
+	var mbDesc = document.getElementById('eosite-rflow-mb-desc');
+	var mbKw = document.getElementById('eosite-rflow-mb-kw');
+	var prevTitle = document.getElementById('eosite-rflow-mb-prev-title');
+	var prevDesc = document.getElementById('eosite-rflow-mb-prev-desc');
+	var tPxEl = document.getElementById('eosite-rflow-mb-t-px');
+	var dPxEl = document.getElementById('eosite-rflow-mb-d-px');
+	var kwBadge = document.getElementById('eosite-rflow-mb-kw-badge');
 
-  document.querySelectorAll('.rp-meta-title, .rp-meta-desc').forEach(function (inp) {
-    inp.addEventListener('input', function () {
-      var meter = inp.nextElementSibling ? inp.nextElementSibling.querySelector('span') : null;
-      if (!meter) return;
-      var isTitle = inp.classList.contains('rp-meta-title');
-      var px = Math.round((inp.value || '').length * (isTitle ? 9 : 6));
-      meter.textContent = px + 'px / ' + (isTitle ? '580px' : '920px');
-    });
-  });
+	function refreshSerpMetabox() {
+		if (!mbTitle || !prevTitle) {
+			return;
+		}
+		var t = mbTitle.value.trim() || mbTitle.getAttribute('placeholder') || '';
+		var d = mbDesc ? mbDesc.value.trim() : '';
+		prevTitle.textContent = t;
+		if (prevDesc) {
+			prevDesc.textContent = d || 'Add a compelling meta description to control how search engines summarize this page.';
+		}
+		if (tPxEl) {
+			tPxEl.textContent = Math.round(t.length * 9) + 'px / 580px';
+		}
+		if (dPxEl) {
+			dPxEl.textContent = Math.round(d.length * 6) + 'px / 920px';
+		}
+		if (kwBadge && mbKw) {
+			var k = mbKw.value.trim().toLowerCase();
+			if (!k) {
+				kwBadge.textContent = 'No keyword';
+			} else {
+				var inT = t.toLowerCase().indexOf(k) !== -1;
+				var inD = d.toLowerCase().indexOf(k) !== -1;
+				kwBadge.textContent = (inT && inD) ? 'In Title + Desc' : (inT ? 'In Title' : (inD ? 'In Desc' : 'Missing in Title/Desc'));
+			}
+		}
+	}
 
-  document.querySelectorAll('.rp-save-meta-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var row = btn.closest('.rp-audit-row');
-      if (!row) return;
-      btn.disabled = true;
-      postAjax('rankpulse_save_meta', {
-        post_id: row.getAttribute('data-post'),
-        meta_title: row.querySelector('.rp-meta-title').value,
-        meta_desc: row.querySelector('.rp-meta-desc').value
-      }, function (res) {
-        btn.disabled = false;
-        showToast((res && res.data && res.data.message) || 'Saved');
-      });
-    });
-  });
+	if (mbTitle) {
+		mbTitle.addEventListener('input', refreshSerpMetabox);
+	}
+	if (mbDesc) {
+		mbDesc.addEventListener('input', refreshSerpMetabox);
+	}
+	if (mbKw) {
+		mbKw.addEventListener('input', refreshSerpMetabox);
+	}
+	refreshSerpMetabox();
 
-  var autoFillBtn = document.getElementById('rp-autofill-btn');
-  if (autoFillBtn) {
-    autoFillBtn.addEventListener('click', function () {
-      autoFillBtn.disabled = true;
-      postAjax('rankpulse_autofill_desc', {}, function (res) {
-        autoFillBtn.disabled = false;
-        showToast((res && res.data && res.data.message) || 'Done');
-        if (res && res.success && res.data && res.data.filled > 0) {
-          setTimeout(function () { window.location.reload(); }, 500);
-        }
-      });
-    });
-  }
+	// Studio Tabs & ARIA Keyboard Nav
+	var tabs = Array.prototype.slice.call(document.querySelectorAll('.eosite-rflow-tab'));
+	var panes = Array.prototype.slice.call(document.querySelectorAll('.eosite-rflow-tab-pane'));
 
-  var linkRuleForm = document.getElementById('rp-link-rule-form');
-  if (linkRuleForm) {
-    linkRuleForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fd = new FormData(linkRuleForm);
-      var data = {};
-      fd.forEach(function (v, k) { data[k] = v; });
-      postAjax('rankpulse_save_link_rule', data, function (res) {
-        showToast((res && res.data && res.data.message) || 'Saved');
-        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
-      });
-    });
-  }
+	function activateTab(btn) {
+		var target = btn.getAttribute('data-tab');
+		tabs.forEach(function (t) {
+			var active = t === btn;
+			t.classList.toggle('is-active', active);
+			t.setAttribute('aria-selected', active ? 'true' : 'false');
+		});
+		panes.forEach(function (p) {
+			p.classList.toggle('is-active', p.getAttribute('data-pane') === target);
+		});
+	}
 
-  document.querySelectorAll('.rp-del-lr-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      postAjax('rankpulse_delete_link_rule', { id: btn.getAttribute('data-id') }, function (res) {
-        showToast((res && res.data && res.data.message) || 'Removed');
-        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
-      });
-    });
-  });
+	tabs.forEach(function (btn, idx) {
+		btn.addEventListener('click', function () {
+			activateTab(btn);
+		});
+		btn.addEventListener('keydown', function (ev) {
+			if (ev.key === 'ArrowRight') {
+				var next = tabs[(idx + 1) % tabs.length];
+				next.focus();
+				activateTab(next);
+			} else if (ev.key === 'ArrowLeft') {
+				var prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+				prev.focus();
+				activateTab(prev);
+			}
+		});
+	});
 
-  document.querySelectorAll('.rp-prefill-link-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var kwEl = document.getElementById('rp-kw-input');
-      var tgtEl = document.getElementById('rp-kw-target');
-      if (kwEl) kwEl.value = btn.getAttribute('data-kw') || '';
-      if (tgtEl) tgtEl.value = btn.getAttribute('data-url') || '';
-      showToast('Prefilled keyword & target path in Internal Link form.');
-    });
-  });
+	// Audit table filtering & search
+	var activeFilter = 'all';
+	var searchInput = document.getElementById('eosite-rflow-audit-search');
 
-  var linkCfgForm = document.getElementById('rp-link-cfg-form');
-  if (linkCfgForm) {
-    linkCfgForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fd = new FormData(linkCfgForm);
-      var data = {};
-      fd.forEach(function (v, k) { data[k] = v; });
-      postAjax('rankpulse_save_link_cfg', data, function (res) {
-        showToast((res && res.data && res.data.message) || 'Saved');
-      });
-    });
-  }
+	function filterAuditRows() {
+		var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+		document.querySelectorAll('.eosite-rflow-audit-row').forEach(function (row) {
+			var flags = row.getAttribute('data-flags') || '';
+			var title = row.getAttribute('data-title') || '';
+			var matchFilter = (activeFilter === 'all')
+				|| (activeFilter === 'issues' && flags.trim() !== '')
+				|| (flags.indexOf(activeFilter) !== -1);
+			var matchQuery = !q || title.indexOf(q) !== -1;
+			row.style.display = (matchFilter && matchQuery) ? '' : 'none';
+		});
+	}
 
-  var schemaForm = document.getElementById('rp-schema-form');
-  if (schemaForm) {
-    schemaForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fd = new FormData(schemaForm);
-      var data = {};
-      fd.forEach(function (v, k) { data[k] = v; });
-      postAjax('rankpulse_save_schema', data, function (res) {
-        showToast((res && res.data && res.data.message) || 'Saved');
-        var pre = document.getElementById('rp-schema-preview');
-        if (pre && res && res.data && res.data.preview) pre.textContent = res.data.preview;
-      });
-    });
-  }
+	document.querySelectorAll('.eosite-rflow-filter').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			activeFilter = btn.getAttribute('data-filter') || 'all';
+			document.querySelectorAll('.eosite-rflow-filter').forEach(function (b) {
+				b.classList.toggle('is-active', b === btn);
+			});
+			filterAuditRows();
+		});
+	});
+	if (searchInput) {
+		searchInput.addEventListener('input', filterAuditRows);
+	}
 
-  var redForm = document.getElementById('rp-redirect-form');
-  if (redForm) {
-    redForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fd = new FormData(redForm);
-      var data = {};
-      fd.forEach(function (v, k) { data[k] = v; });
-      postAjax('rankpulse_save_redirect', data, function (res) {
-        showToast((res && res.data && res.data.message) || 'Saved');
-        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
-      });
-    });
-  }
+	document.querySelectorAll('.eosite-rflow-meta-title, .eosite-rflow-meta-desc').forEach(function (inp) {
+		inp.addEventListener('input', function () {
+			var meter = inp.nextElementSibling ? inp.nextElementSibling.querySelector('span') : null;
+			if (!meter) {
+				return;
+			}
+			var isTitle = inp.classList.contains('eosite-rflow-meta-title');
+			var px = Math.round((inp.value || '').length * (isTitle ? 9 : 6));
+			meter.textContent = px + 'px / ' + (isTitle ? '580px' : '920px');
+		});
+	});
 
-  document.querySelectorAll('.rp-del-red-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      postAjax('rankpulse_delete_redirect', { id: btn.getAttribute('data-id') }, function (res) {
-        showToast((res && res.data && res.data.message) || 'Removed');
-        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
-      });
-    });
-  });
+	document.querySelectorAll('.eosite-rflow-save-meta-btn').forEach(function (btn) {
+		btn.addEventListener('click', async function () {
+			var row = btn.closest('.eosite-rflow-audit-row');
+			if (!row) {
+				return;
+			}
+			btn.disabled = true;
+			try {
+				var res = await postRest('save-meta', {
+					post_id: row.getAttribute('data-post'),
+					meta_title: row.querySelector('.eosite-rflow-meta-title').value,
+					meta_desc: row.querySelector('.eosite-rflow-meta-desc').value
+				});
+				showToast(res.message || (cfg ? cfg.i18n.saved : 'Saved'));
+			} finally {
+				btn.disabled = false;
+			}
+		});
+	});
 
-  document.querySelectorAll('.rp-fix-404-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var src = document.getElementById('rp-red-src');
-      var dest = document.getElementById('rp-red-dest');
-      if (src) src.value = btn.getAttribute('data-path') || '';
-      if (dest) dest.focus();
-      showToast('Loaded 404 path into redirect form.');
-    });
-  });
+	var autofillBtn = document.getElementById('eosite-rflow-autofill-btn');
+	if (autofillBtn) {
+		autofillBtn.addEventListener('click', async function () {
+			autofillBtn.disabled = true;
+			try {
+				var res = await postRest('autofill-desc', {});
+				showToast(res.message || 'Done');
+				if (res.filled > 0) {
+					setTimeout(function () { window.location.reload(); }, 600);
+				}
+			} finally {
+				autofillBtn.disabled = false;
+			}
+		});
+	}
 
-  var clear404 = document.getElementById('rp-clear-404-btn');
-  if (clear404) {
-    clear404.addEventListener('click', function () {
-      postAjax('rankpulse_clear_404', {}, function (res) {
-        showToast((res && res.data && res.data.message) || 'Cleared');
-        if (res && res.success) setTimeout(function () { window.location.reload(); }, 400);
-      });
-    });
-  }
+	var importBtn = document.getElementById('eosite-rflow-import-btn');
+	if (importBtn) {
+		importBtn.addEventListener('click', async function () {
+			importBtn.disabled = true;
+			try {
+				var res = await postRest('import-meta', {});
+				showToast(res.message || 'Imported');
+				if (res.imported > 0) {
+					setTimeout(function () { window.location.reload(); }, 600);
+				}
+			} finally {
+				importBtn.disabled = false;
+			}
+		});
+	}
 
-  var hygForm = document.getElementById('rp-hygiene-form');
-  if (hygForm) {
-    hygForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var fd = new FormData(hygForm);
-      var data = {};
-      fd.forEach(function (v, k) { data[k] = v; });
-      postAjax('rankpulse_save_hygiene', data, function (res) {
-        showToast((res && res.data && res.data.message) || 'Saved');
-      });
-    });
-  }
+	function bindAjaxForm(id, route, reloadOnSuccess, extraCb) {
+		var form = document.getElementById(id);
+		if (!form) {
+			return;
+		}
+		form.addEventListener('submit', async function (ev) {
+			ev.preventDefault();
+			var res = await postRest(route, formToObj(form));
+			showToast(res.message || (cfg ? cfg.i18n.saved : 'Saved'));
+			if (extraCb) {
+				extraCb(res);
+			}
+			if (reloadOnSuccess) {
+				setTimeout(function () { window.location.reload(); }, 450);
+			}
+		});
+	}
 
-  function csvCell(val) {
-    var s = String(val == null ? '' : val).trim();
-    if (/^[=+\-@\t\r]/.test(s)) { s = "'" + s; }
-    return '"' + s.replace(/"/g, '""') + '"';
-  }
+	bindAjaxForm('eosite-rflow-link-rule-form', 'save-link-rule', true);
+	bindAjaxForm('eosite-rflow-link-cfg-form', 'save-link-cfg', false);
+	bindAjaxForm('eosite-rflow-schema-form', 'save-schema', false, function (res) {
+		var pre = document.getElementById('eosite-rflow-schema-pre');
+		if (pre && res.preview) {
+			pre.textContent = res.preview;
+		}
+	});
+	bindAjaxForm('eosite-rflow-redirect-form', 'save-redirect', true);
+	bindAjaxForm('eosite-rflow-indexnow-cfg-form', 'indexnow-save', false);
+	bindAjaxForm('eosite-rflow-indexnow-submit-form', 'indexnow-submit', false);
+	bindAjaxForm('eosite-rflow-hygiene-form', 'save-hygiene', false);
 
-  function downloadCsvBlob(filename, lines) {
-    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  }
+	document.querySelectorAll('.eosite-rflow-del-lr-btn').forEach(function (btn) {
+		btn.addEventListener('click', async function () {
+			var res = await postRest('delete-link-rule', { id: btn.getAttribute('data-id') });
+			showToast(res.message || 'Deleted');
+			setTimeout(function () { window.location.reload(); }, 400);
+		});
+	});
 
-  var csvBtn = document.getElementById('rp-export-csv-btn');
-  if (csvBtn) {
-    csvBtn.addEventListener('click', function () {
-      var lines = ['Post ID,Title,SEO Title,Meta Description,Flags'];
-      document.querySelectorAll('.rp-audit-row').forEach(function (row) {
-        var pid = csvCell(row.getAttribute('data-post') || '');
-        var ptitle = csvCell(row.getAttribute('data-title') || '');
-        var mt = csvCell((row.querySelector('.rp-meta-title') || {}).value || '');
-        var md = csvCell((row.querySelector('.rp-meta-desc') || {}).value || '');
-        var fl = csvCell(row.getAttribute('data-flags') || '');
-        lines.push([pid, ptitle, mt, md, fl].join(','));
-      });
-      downloadCsvBlob('rankpulse-seo-audit.csv', lines);
-    });
-  }
+	document.querySelectorAll('.eosite-rflow-prefill-link-btn').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var kwEl = document.getElementById('eosite-rflow-kw-input');
+			var tgtEl = document.getElementById('eosite-rflow-kw-target');
+			if (kwEl) {
+				kwEl.value = btn.getAttribute('data-kw') || '';
+			}
+			if (tgtEl) {
+				tgtEl.value = btn.getAttribute('data-url') || '';
+			}
+			showToast('Prefilled keyword and target URL.');
+		});
+	});
 
-  var graphCsvBtn = document.getElementById('rp-export-graph-btn');
-  if (graphCsvBtn) {
-    graphCsvBtn.addEventListener('click', function () {
-      var pane = document.querySelector('.rp-pane[data-pane="links"] .rp-panel:nth-child(2) tbody');
-      if (!pane) return;
-      var lines = ['Title,Type,Inbound,Outbound'];
-      pane.querySelectorAll('tr').forEach(function (tr) {
-        var tds = tr.querySelectorAll('td');
-        if (tds.length < 3) return;
-        var title = csvCell(tds[0].querySelector('strong') ? tds[0].querySelector('strong').textContent : '');
-        var typ = csvCell(tds[0].querySelector('.rp-kpi-sub') ? tds[0].querySelector('.rp-kpi-sub').textContent : '');
-        var inv = csvCell(tds[1].textContent || '');
-        var outv = csvCell(tds[2].textContent || '');
-        lines.push([title, typ, inv, outv].join(','));
-      });
-      downloadCsvBlob('rankpulse-link-graph.csv', lines);
-    });
-  }
+	document.querySelectorAll('.eosite-rflow-del-rd-btn').forEach(function (btn) {
+		btn.addEventListener('click', async function () {
+			var res = await postRest('delete-redirect', { id: btn.getAttribute('data-id') });
+			showToast(res.message || 'Deleted');
+			setTimeout(function () { window.location.reload(); }, 400);
+		});
+	});
 
-  var redCsvBtn = document.getElementById('rp-export-redirects-btn');
-  if (redCsvBtn) {
-    redCsvBtn.addEventListener('click', function () {
-      var tbody = document.querySelector('#rp-redirect-form tbody');
-      if (!tbody) { showToast('No active redirect rules to export.'); return; }
-      var lines = ['Source,Target,Code,Hits'];
-      tbody.querySelectorAll('tr').forEach(function (tr) {
-        var codes = tr.querySelectorAll('code');
-        var tds = tr.querySelectorAll('td');
-        if (codes.length >= 2 && tds.length >= 3) {
-          lines.push([csvCell(codes[0].textContent), csvCell(codes[1].textContent), csvCell(tds[1].textContent), csvCell(tds[2].textContent)].join(','));
-        }
-      });
-      downloadCsvBlob('rankpulse-redirects.csv', lines);
-    });
-  }
+	var clear404 = document.getElementById('eosite-rflow-clear-404');
+	if (clear404) {
+		clear404.addEventListener('click', async function () {
+			var res = await postRest('clear-404', {});
+			showToast(res.message || 'Cleared');
+			setTimeout(function () { window.location.reload(); }, 400);
+		});
+	}
+
+	document.querySelectorAll('.eosite-rflow-prefill-404').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var src = document.getElementById('eosite-rflow-rd-src');
+			if (src) {
+				src.value = btn.getAttribute('data-path') || '';
+				src.focus();
+			}
+		});
+	});
+
+	var auditSmBtn = document.getElementById('eosite-rflow-audit-sitemap-btn');
+	var smInput = document.getElementById('eosite-rflow-sitemap-url');
+	var smOut = document.getElementById('eosite-rflow-sitemap-out');
+	if (auditSmBtn && smOut) {
+		auditSmBtn.addEventListener('click', async function () {
+			smOut.textContent = cfg ? cfg.i18n.checking : 'Checking...';
+			var res = await postRest('audit-sitemap', { sitemap_url: smInput ? smInput.value : '' });
+			smOut.textContent = JSON.stringify(res, null, 2);
+		});
+	}
 })();

@@ -1,15 +1,15 @@
 <?php
 /**
- * RankPulse Automated Internal Linking Engine & Orphan Content Scanner
+ * RankFlow Automated Internal Linking Engine & Orphan Content Scanner.
  *
- * @package RankPulse
+ * @package EositeRankflowSeo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class RankPulse_Linker {
+class Eosite_Rflow_Linker {
 
 	/**
 	 * Wire safe non-destructive frontend internal auto-linker.
@@ -26,7 +26,7 @@ class RankPulse_Linker {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function get_rules() {
-		$raw = get_option( 'rankpulse_link_rules', array() );
+		$raw = get_option( 'eosite_rflow_link_rules', array() );
 		return is_array( $raw ) ? $raw : array();
 	}
 
@@ -42,13 +42,12 @@ class RankPulse_Linker {
 			'max_same_keyword' => 1,
 			'case_sensitive'   => 0,
 		);
-		$saved = get_option( 'rankpulse_link_settings', array() );
+		$saved = get_option( 'eosite_rflow_link_settings', array() );
 		return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
 	}
 
 	/**
 	 * Inject configured keyword -> internal URL anchors safely into text nodes only.
-	 * Never modifies attributes, existing links, headings, code/pre blocks, or self-URLs.
 	 *
 	 * @param string $content Post HTML content.
 	 * @return string
@@ -71,10 +70,9 @@ class RankPulse_Linker {
 		$max_same    = max( 1, min( 5, (int) $cfg['max_same_keyword'] ) );
 		$cs          = ! empty( $cfg['case_sensitive'] );
 
-		// Longer phrases matched first to prevent partial overlap.
 		uasort(
 			$rules,
-			function ( $a, $b ) {
+			static function ( $a, $b ) {
 				return strlen( (string) ( $b['keyword'] ?? '' ) ) <=> strlen( (string) ( $a['keyword'] ?? '' ) );
 			}
 		);
@@ -96,7 +94,6 @@ class RankPulse_Linker {
 			if ( $total_inserted >= $max_total ) {
 				break;
 			}
-			// Skip HTML tags & excluded blocks cleanly.
 			if ( '' === $chunk || '<' === $chunk[0] ) {
 				continue;
 			}
@@ -119,22 +116,22 @@ class RankPulse_Linker {
 					continue;
 				}
 
-				$mod     = $cs ? 'u' : 'iu';
-				$pattern = '/(?<!\w)(' . preg_quote( $kw, '/' ) . ')(?!\w)/' . $mod;
-				$rel     = ! empty( $rule['new_tab'] ) ? ' rel="noopener"' : '';
-				$tgt     = ! empty( $rule['new_tab'] ) ? ' target="_blank"' : '';
+				$mod      = $cs ? 'u' : 'iu';
+				$pattern  = '/(?<!\w)(' . preg_quote( $kw, '/' ) . ')(?!\w)/' . $mod;
+				$rel      = ! empty( $rule['new_tab'] ) ? ' rel="noopener"' : '';
+				$tgt      = ! empty( $rule['new_tab'] ) ? ' target="_blank"' : '';
 				$replaced = 0;
 
 				$chunk = (string) preg_replace_callback(
 					$pattern,
-					function ( $m ) use ( $abs_target, $rel, $tgt, &$replaced, &$used, $max_same, &$total_inserted, $max_total ) {
+					static function ( $m ) use ( $abs_target, $rel, $tgt, &$replaced, &$used, $max_same, &$total_inserted, $max_total ) {
 						if ( $used >= $max_same || $total_inserted >= $max_total ) {
 							return $m[0];
 						}
 						++$replaced;
 						++$used;
 						++$total_inserted;
-						return '<a href="' . esc_url( $abs_target ) . '" class="rp-autolink"' . $tgt . $rel . '>' . $m[1] . '</a>';
+						return '<a href="' . esc_url( $abs_target ) . '" class="eosite-rflow-autolink"' . $tgt . $rel . '>' . $m[1] . '</a>';
 					},
 					$chunk,
 					$max_same - $used
@@ -151,7 +148,7 @@ class RankPulse_Linker {
 	}
 
 	/**
-	 * Build internal link graph across published posts & pages to surface orphan URLs.
+	 * Build internal link graph across published public non-passworded posts & pages.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -163,6 +160,7 @@ class RankPulse_Linker {
 			array(
 				'post_type'      => array_values( $types ),
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'posts_per_page' => 100,
 				'orderby'        => 'modified',
 				'order'          => 'DESC',
@@ -174,15 +172,20 @@ class RankPulse_Linker {
 		$inbound   = array();
 		$outbound  = array();
 		$by_path   = array();
+		$eligible  = array();
 
 		foreach ( $posts as $post ) {
-			$path = '/' . trim( (string) wp_parse_url( (string) get_permalink( $post->ID ), PHP_URL_PATH ), '/' ) . '/';
-			$inbound[ $post->ID ]  = 0;
-			$outbound[ $post->ID ] = 0;
+			if ( post_password_required( $post ) ) {
+				continue;
+			}
+			$eligible[]                     = $post;
+			$path                           = '/' . trim( (string) wp_parse_url( (string) get_permalink( $post->ID ), PHP_URL_PATH ), '/' ) . '/';
+			$inbound[ $post->ID ]           = 0;
+			$outbound[ $post->ID ]          = 0;
 			$by_path[ strtolower( $path ) ] = (int) $post->ID;
 		}
 
-		foreach ( $posts as $post ) {
+		foreach ( $eligible as $post ) {
 			if ( preg_match_all( '/<a\b[^>]*href=["\']([^"\']+)["\']/i', (string) $post->post_content, $m ) ) {
 				foreach ( $m[1] as $href ) {
 					$h_host = strtolower( (string) wp_parse_url( $href, PHP_URL_HOST ) );
@@ -201,7 +204,7 @@ class RankPulse_Linker {
 
 		$rows    = array();
 		$orphans = 0;
-		foreach ( $posts as $post ) {
+		foreach ( $eligible as $post ) {
 			$in_c  = (int) ( $inbound[ $post->ID ] ?? 0 );
 			$out_c = (int) ( $outbound[ $post->ID ] ?? 0 );
 			if ( 0 === $in_c ) {
@@ -220,7 +223,7 @@ class RankPulse_Linker {
 
 		usort(
 			$rows,
-			function ( $a, $b ) {
+			static function ( $a, $b ) {
 				return $a['inbound'] <=> $b['inbound'];
 			}
 		);

@@ -1,0 +1,582 @@
+# Copyright (C) 2026 Abdullah Al Shoyeb
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: EOSITE RankFlow – Technical SEO, Schema & IndexNow 2.5.0\n"
+"Report-Msgid-Bugs-To: https://eosite.com/open-source/\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: eosite-rankflow-seo\n"
+
+#: includes/class-eosite-rflow-admin.php:37
+msgid "RankFlow Studio"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:48
+msgid "EOSITE RankFlow SEO"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:49
+msgid "RankFlow SEO"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:77
+msgid "Saved cleanly."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:78
+msgid "Copied to clipboard."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:79
+msgid "Probing XML sitemap..."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:80
+msgid "Request failed."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:95
+msgid "EOSITE RankFlow – Live SERP Preview"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:117
+msgid "Add a compelling meta description to control how search engines summarize this page."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:127
+msgid "Focus Keyword"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:128
+msgid "e.g. technical seo checklist"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:131
+msgid "SEO Title"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:135
+msgid "Meta Description"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:136
+msgid "Summarize page value in 135-155 characters..."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:210
+msgid "TECHNICAL SEO, SCHEMA, REDIRECTS & INDEXNOW"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:213
+msgid "EOSITE RankFlow SEO Studio"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:214
+msgid "Audit SERP pixel widths, automate internal links, emit Schema.org + WooCommerce JSON-LD graphs, route 301/410 redirects, and ping IndexNow instantaneously."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:217
+msgid "Import Existing SEO Meta"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:218
+msgid "Auto-Fill Missing Descriptions"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:222
+msgid "SEO Setup Checklist"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:226
+msgid "SERP Meta Hygiene"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:227
+msgid "Syncing with %s"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:233
+msgid "Structured Data Graph"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:234
+msgid "JSON-LD Graph + Product Schema active"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:234
+msgid "Configure Schema.org Graph tab"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:240
+msgid "Instant IndexNow Discovery"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:241
+msgid "Auto-ping on publish enabled"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:241
+msgid "Enable auto-ping in IndexNow tab"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:253
+msgid "SERP Health Score"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:255
+msgid "healthy pages"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:259
+msgid "Orphan Pages (0 Inbound)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:261
+msgid "active keyword rules"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:264
+msgid "301 / 410 Rules & 404s"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:266
+msgid "Redirect rules / logged 404s"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:269
+msgid "IndexNow Pings Logged"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:271
+msgid "Auto-ping active"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:271
+msgid "Manual mode"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:275
+msgid "RankFlow Modules"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:276
+msgid "SERP Meta Auditor"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:277
+msgid "Internal Links & Orphans"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:278
+msgid "Schema.org Graph"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:279
+msgid "Redirects & 404 Monitor"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:280
+msgid "IndexNow & Crawl Budget"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:281
+msgid "Head Hygiene & Tools"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:287
+msgid "Bulk SERP Title & Meta Description Pixel Auditor"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:289
+msgid "Search post title..."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:290
+msgid "All"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:291
+msgid "Issues Only"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:292
+msgid "Missing Desc"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:293 includes/class-eosite-rflow-admin.php:363 includes/class-eosite-rflow-admin.php:424
+msgid "Export CSV"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:300
+msgid "Post / Type"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:301
+msgid "SEO Title (<= 580px)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:302
+msgid "Meta Description (<= 920px)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:303 includes/class-eosite-rflow-admin.php:324
+msgid "Save"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:313
+msgid "No Desc"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:321
+msgid "Write concise SERP meta description..."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:336
+msgid "Add Internal Auto-Link Rule"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:338
+msgid "Target Keyword / Phrase"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:339
+msgid "Target URL or Relative Path"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:340
+msgid "Open link in new tab (noopener)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:341
+msgid "Save Link Rule"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:344
+msgid "Enable Automatic Text-Node Linking"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:345
+msgid "Max Auto-Links Per Post"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:346
+msgid "Save Linker Settings"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:354 includes/class-eosite-rflow-admin.php:445
+msgid "Delete"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:362
+msgid "Site Link Graph & Orphan Detector"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:366
+msgid "Page"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:366
+msgid "In / Out"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:366
+msgid "Action"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:372
+msgid "Build Rule"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:384
+msgid "Schema.org JSON-LD @graph Builder"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:386
+msgid "Output JSON-LD Graph in <head>"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:387
+msgid "Publisher Entity Type"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:394
+msgid "Entity Name"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:395
+msgid "Logo URL"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:396
+msgid "Article Schema Type"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:404
+msgid "Emit BreadcrumbList Schema"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:405
+msgid "Emit WebSite SearchAction"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:406
+msgid "Emit WooCommerce Product + Offer + Rating Schema"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:407
+msgid "Save & Refresh Schema"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:412
+msgid "Live JSON-LD @graph Preview"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:423
+msgid "301 / 302 / 410 Redirect Rules"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:427
+msgid "Source Path (supports trailing * wildcard)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:428
+msgid "Target Path or URL (optional for 410 Gone)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:429
+msgid "HTTP Status"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:436
+msgid "Save Redirect Rule"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:453
+msgid "404 Broken URL Monitor"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:454
+msgid "Clear Log"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:459
+msgid "No 404 misses logged yet."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:465
+msgid "Make 301"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:478
+msgid "IndexNow Key & Archive Crawl Hygiene"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:479
+msgid "Virtual Key URL:"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:481
+msgid "IndexNow Key (32 hex/alphanumeric)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:482
+msgid "Auto-Ping Post Types (comma-separated)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:483
+msgid "Auto-ping IndexNow when posts publish"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:484
+msgid "X-Robots-Tag: noindex on RSS feeds"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:485
+msgid "X-Robots-Tag: noindex on internal ?s= search"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:486
+msgid "X-Robots-Tag: noindex on date archives"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:487
+msgid "Save IndexNow Settings"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:491
+msgid "Batch URL Submitter & Live Sitemap Check"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:493
+msgid "Submit URLs (one per line, max 500)"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:496
+msgid "Ping IndexNow Now"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:500
+msgid "Audit Sitemap"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:502
+msgid "Click \"Audit Sitemap\" to inspect live XML sitemap entries."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:509
+msgid "Head Bloat Cleaner & Comment Disabler"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:512
+msgid "Native SERP Meta Output"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:512
+msgid "Outputs SEO title & description when no other SEO suite is active."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:513
+msgid "Clean WordPress <head> Links"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:513
+msgid "Strips generator, RSD, WLW, shortlink & oEmbed clutter."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:514
+msgid "Disable Comments Sitewide"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:514
+msgid "Closes comments, removes menus & blocks REST comments."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:515
+msgid "Disable XML-RPC & Pingbacks"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:515
+msgid "Reduces automated brute-force & pingback traffic."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:516
+msgid "Strip Legacy Emoji Scripts"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:516
+msgid "Removes unnecessary frontend emoji detection JS/CSS."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:517
+msgid "Enable 404 Broken URL Monitor"
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:517
+msgid "Logs non-asset 404 misses for fast 301 conversion."
+msgstr ""
+
+#: includes/class-eosite-rflow-admin.php:519
+msgid "Save Hygiene Settings"
+msgstr ""
+
+#: includes/class-eosite-rflow-indexnow.php:168
+msgid "No valid same-host URLs or API key."
+msgstr ""
+
+#: includes/class-eosite-rflow-indexnow.php:212
+msgid "IndexNow accepted HTTP %1$d (%2$d URL)."
+msgstr ""
+
+#: includes/class-eosite-rflow-indexnow.php:214
+msgid "IndexNow returned HTTP %d."
+msgstr ""
+
+#: includes/class-eosite-rflow-redirects.php:158
+msgid "This resource has been permanently removed (HTTP 410 Gone)."
+msgstr ""
+
+#: includes/class-eosite-rflow-redirects.php:159
+msgid "410 Gone"
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:75
+msgid "Post not found."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:84
+msgid "SEO metadata saved cleanly."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:136
+msgid "Generated %d missing meta descriptions."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:155
+msgid "Imported existing SEO metadata for %d posts."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:173
+msgid "Keyword and target URL are required."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:184
+msgid "Internal link rule saved."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:199
+msgid "Link rule removed."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:217
+msgid "Auto-linker settings saved."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:243
+msgid "Schema.org JSON-LD graph updated."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:260
+msgid "Source path and destination (for 301/302) are required."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:272
+msgid "Redirect rule saved."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:287
+msgid "Redirect deleted."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:297
+msgid "404 monitor log cleared."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:338
+msgid "IndexNow and crawl hygiene settings saved."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:355
+msgid "Invalid or disallowed sitemap URL."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:374
+msgid "Sitemap HTTP %1$d — %2$d entries detected."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:400
+msgid "Head hygiene settings saved."
+msgstr ""
+
+#: includes/class-eosite-rflow-rest.php:408
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-eosite-rflow-schema.php:150
+msgid "Sample Technical Guide Title"
+msgstr ""
+
+#: includes/class-eosite-rflow-schema.php:183
+msgid "Home"
+msgstr ""

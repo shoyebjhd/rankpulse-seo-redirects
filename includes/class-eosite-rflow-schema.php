@@ -1,15 +1,15 @@
 <?php
 /**
- * RankPulse JSON-LD Schema.org Structured Data Graph Engine
+ * RankFlow JSON-LD Schema.org Structured Data Graph & WooCommerce Product Schema Engine.
  *
- * @package RankPulse
+ * @package EositeRankflowSeo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class RankPulse_Schema {
+class Eosite_Rflow_Schema {
 
 	/**
 	 * Wire frontend JSON-LD @graph output when enabled.
@@ -27,17 +27,73 @@ class RankPulse_Schema {
 	 */
 	public static function get_settings() {
 		$defaults = array(
-			'enabled'        => 0,
-			'entity_type'    => 'Organization',
-			'entity_name'    => get_bloginfo( 'name' ),
-			'logo_url'       => '',
-			'same_as'        => '',
-			'article_type'   => 'Article',
-			'breadcrumbs'    => 1,
-			'search_action'  => 1,
+			'enabled'            => 0,
+			'entity_type'        => 'Organization',
+			'entity_name'        => get_bloginfo( 'name' ),
+			'logo_url'           => '',
+			'same_as'            => '',
+			'article_type'       => 'Article',
+			'breadcrumbs'        => 1,
+			'search_action'      => 1,
+			'woocommerce_schema' => 1,
 		);
-		$saved = get_option( 'rankpulse_schema_settings', array() );
+		$saved = get_option( 'eosite_rflow_schema_settings', array() );
 		return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+	}
+
+	/**
+	 * Build WooCommerce Product JSON-LD entity for a product post ID.
+	 *
+	 * @param int $post_id Product post ID.
+	 * @return array<string, mixed>|null
+	 */
+	public static function build_product_node( $post_id ) {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return null;
+		}
+		$product = wc_get_product( $post_id );
+		if ( ! $product ) {
+			return null;
+		}
+		$post_url = (string) get_permalink( $post_id );
+		$currency = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD';
+		$price    = (string) $product->get_price();
+
+		$node = array(
+			'@type'       => 'Product',
+			'@id'         => $post_url . '#product',
+			'name'        => wp_strip_all_tags( (string) $product->get_name() ),
+			'url'         => $post_url,
+			'description' => wp_trim_words( wp_strip_all_tags( (string) ( $product->get_short_description() ? $product->get_short_description() : $product->get_description() ) ), 40 ),
+		);
+
+		$sku = (string) $product->get_sku();
+		if ( '' !== $sku ) {
+			$node['sku'] = sanitize_text_field( $sku );
+		}
+		$thumb = get_the_post_thumbnail_url( $post_id, 'large' );
+		if ( $thumb ) {
+			$node['image'] = esc_url_raw( $thumb );
+		}
+		if ( '' !== $price ) {
+			$node['offers'] = array(
+				'@type'         => 'Offer',
+				'price'         => $price,
+				'priceCurrency' => $currency,
+				'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+				'url'           => $post_url,
+			);
+		}
+		$rating_cnt = (int) $product->get_review_count();
+		$rating_avg = (float) $product->get_average_rating();
+		if ( $rating_cnt > 0 && $rating_avg > 0 ) {
+			$node['aggregateRating'] = array(
+				'@type'       => 'AggregateRating',
+				'ratingValue' => (string) $rating_avg,
+				'reviewCount' => $rating_cnt,
+			);
+		}
+		return $node;
 	}
 
 	/**
@@ -49,8 +105,8 @@ class RankPulse_Schema {
 	public static function build_graph( $preview = false ) {
 		$cfg      = self::get_settings();
 		$site_url = trailingslashit( home_url( '/' ) );
-		$org_id   = $site_url . '#rankpulse-entity';
-		$web_id   = $site_url . '#rankpulse-website';
+		$org_id   = $site_url . '#eosite-rflow-entity';
+		$web_id   = $site_url . '#eosite-rflow-website';
 
 		$same_as = array_values(
 			array_filter(
@@ -90,10 +146,16 @@ class RankPulse_Schema {
 
 		if ( $preview || is_singular() ) {
 			$post_id    = $preview ? 0 : get_queried_object_id();
-			$post_title = $preview ? __( 'Sample Engineering Guide Title', 'rankpulse' ) : get_the_title( $post_id );
+			$post_type  = $preview ? 'post' : (string) get_post_type( $post_id );
+			$post_title = $preview ? __( 'Sample Technical Guide Title', 'eosite-rankflow-seo' ) : get_the_title( $post_id );
 			$post_url   = $preview ? $site_url . 'sample-guide/' : (string) get_permalink( $post_id );
 
-			if ( 'None' !== $cfg['article_type'] && ( $preview || is_single() ) ) {
+			if ( ! $preview && 'product' === $post_type && ! empty( $cfg['woocommerce_schema'] ) ) {
+				$prod_node = self::build_product_node( $post_id );
+				if ( is_array( $prod_node ) ) {
+					$graph[] = $prod_node;
+				}
+			} elseif ( 'None' !== $cfg['article_type'] && ( $preview || 'post' === $post_type ) ) {
 				$article = array(
 					'@type'            => in_array( $cfg['article_type'], array( 'Article', 'TechArticle', 'BlogPosting' ), true ) ? $cfg['article_type'] : 'Article',
 					'@id'              => $post_url . '#article',
@@ -118,7 +180,7 @@ class RankPulse_Schema {
 						array(
 							'@type'    => 'ListItem',
 							'position' => 1,
-							'name'     => __( 'Home', 'rankpulse' ),
+							'name'     => __( 'Home', 'eosite-rankflow-seo' ),
 							'item'     => $site_url,
 						),
 						array(
@@ -139,7 +201,7 @@ class RankPulse_Schema {
 	}
 
 	/**
-	 * Output consolidated JSON-LD graph cleanly via wp_print_inline_script_tag (PCP compliant).
+	 * Output consolidated JSON-LD graph cleanly via wp_print_inline_script_tag.
 	 */
 	public static function output_schema_graph() {
 		$cfg = self::get_settings();
@@ -152,7 +214,7 @@ class RankPulse_Schema {
 				$json,
 				array(
 					'type' => 'application/ld+json',
-					'id'   => 'rankpulse-jsonld-graph',
+					'id'   => 'eosite-rflow-jsonld-graph',
 				)
 			);
 		}

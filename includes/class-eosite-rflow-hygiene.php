@@ -1,21 +1,21 @@
 <?php
 /**
- * RankPulse Comment Disabler & WordPress Head Bloat Hygiene Suite
+ * RankFlow Comment Disabler & WordPress Head Bloat Hygiene Suite.
  *
- * @package RankPulse
+ * @package EositeRankflowSeo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class RankPulse_Hygiene {
+class Eosite_Rflow_Hygiene {
 
 	/**
 	 * Apply lightweight WordPress bloat removal filters according to settings.
 	 */
 	public static function init() {
-		$cfg = rankpulse_get_hygiene();
+		$cfg = eosite_rflow_get_hygiene();
 
 		if ( ! empty( $cfg['disable_comments'] ) ) {
 			add_action( 'admin_init', array( __CLASS__, 'strip_post_type_comments' ) );
@@ -83,7 +83,7 @@ class RankPulse_Hygiene {
 	}
 
 	/**
-	 * Disable anonymous/automated REST `/wp/v2/comments` endpoints cleanly.
+	 * Disable anonymous REST comments endpoint.
 	 *
 	 * @param array<string, mixed> $endpoints Registered REST routes.
 	 * @return array<string, mixed>
@@ -107,7 +107,7 @@ class RankPulse_Hygiene {
 	}
 
 	/**
-	 * Safely redirect unused feeds back to homepage instead of serving duplicate thin archives.
+	 * Safely redirect unused feeds back to homepage.
 	 */
 	public static function redirect_unused_feeds() {
 		wp_safe_redirect( home_url( '/' ), 301 );
