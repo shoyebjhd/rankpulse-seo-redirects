@@ -184,9 +184,11 @@ class Eosite_Rflow_Admin {
 		$graph     = Eosite_Rflow_Linker::analyze_link_graph();
 		$link_rules = Eosite_Rflow_Linker::get_rules();
 		$link_cfg  = Eosite_Rflow_Linker::get_settings();
-		$schema    = Eosite_Rflow_Schema::get_settings();
-		$schema_js = wp_json_encode( Eosite_Rflow_Schema::build_graph( true ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
-		$redirects = Eosite_Rflow_Redirects::get_rules();
+		$schema        = Eosite_Rflow_Schema::get_settings();
+		$schema_graph  = Eosite_Rflow_Schema::build_graph( true );
+		$schema_js     = wp_json_encode( $schema_graph, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+		$schema_health = Eosite_Rflow_Schema::validate_graph( $schema_graph );
+		$redirects     = Eosite_Rflow_Redirects::get_rules();
 		$logs_404  = Eosite_Rflow_Redirects::get_404_log();
 		$in_cfg    = Eosite_Rflow_Indexnow::get_settings();
 		$in_log    = get_option( EOSITE_RFLOW_OPT_IN_LOG, array() );
@@ -409,8 +411,19 @@ class Eosite_Rflow_Admin {
 					</div>
 					<div class="eosite-rflow-panel">
 						<div class="eosite-rflow-panel-head">
-							<h2><?php esc_html_e( 'Live JSON-LD @graph Preview', 'eosite-rankflow-seo' ); ?></h2>
+							<h2><?php esc_html_e( 'Schema Completeness & Live JSON-LD Preview', 'eosite-rankflow-seo' ); ?></h2>
+							<span class="eosite-rflow-pill <?php echo (int) $schema_health['score'] >= 85 ? 'eosite-rflow-pill-good' : 'eosite-rflow-pill-warn'; ?>" id="eosite-rflow-schema-score">
+								<?php echo esc_html( sprintf( '%d%% (%s)', (int) $schema_health['score'], (string) $schema_health['grade'] ) ); ?>
+							</span>
 						</div>
+						<ul class="eosite-rflow-health-list" id="eosite-rflow-schema-checks">
+							<?php foreach ( $schema_health['checks'] as $chk ) : ?>
+								<li class="<?php echo ! empty( $chk['ok'] ) ? 'is-ok' : 'is-warn'; ?>">
+									<strong><?php echo esc_html( (string) $chk['label'] ); ?></strong>
+									<span><?php echo ! empty( $chk['ok'] ) ? esc_html( '+' . (int) $chk['points'] . ' pts' ) : esc_html( (string) $chk['hint'] ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
 						<pre class="eosite-rflow-code-pre" id="eosite-rflow-schema-pre"><?php echo esc_html( (string) $schema_js ); ?></pre>
 					</div>
 				</div>
@@ -435,6 +448,17 @@ class Eosite_Rflow_Admin {
 							</label>
 							<button type="submit" class="eosite-rflow-btn eosite-rflow-btn-primary"><?php esc_html_e( 'Save Redirect Rule', 'eosite-rankflow-seo' ); ?></button>
 						</form>
+						<div class="eosite-rflow-csv-import-box">
+							<div class="eosite-rflow-panel-head">
+								<h3><?php esc_html_e( 'Bulk CSV Redirect Import', 'eosite-rankflow-seo' ); ?></h3>
+								<input type="file" id="eosite-rflow-rd-csv-file" accept=".csv,text/csv" class="eosite-rflow-file-input">
+							</div>
+							<textarea id="eosite-rflow-rd-csv-text" class="eosite-rflow-input" rows="3" placeholder="/old-page,/new-page,301&#10;/retired-post,,410"></textarea>
+							<div class="eosite-rflow-inline-actions">
+								<button type="button" id="eosite-rflow-rd-csv-btn" class="eosite-rflow-btn-sm"><?php esc_html_e( 'Import Redirects CSV', 'eosite-rankflow-seo' ); ?></button>
+								<span class="eosite-rflow-muted"><?php esc_html_e( 'Columns: source,target,code (301/302/410)', 'eosite-rankflow-seo' ); ?></span>
+							</div>
+						</div>
 						<table class="eosite-rflow-table">
 							<tbody>
 								<?php foreach ( $redirects as $id => $rd ) : ?>
@@ -518,6 +542,17 @@ class Eosite_Rflow_Admin {
 						</div>
 						<p><button type="submit" class="eosite-rflow-btn eosite-rflow-btn-primary"><?php esc_html_e( 'Save Hygiene Settings', 'eosite-rankflow-seo' ); ?></button></p>
 					</form>
+					<hr class="eosite-rflow-sep">
+					<div class="eosite-rflow-panel-head">
+						<h2><?php esc_html_e( 'RankFlow Settings JSON Export & Import', 'eosite-rankflow-seo' ); ?></h2>
+						<button type="button" class="eosite-rflow-btn-sm" id="eosite-rflow-export-json-btn"><?php esc_html_e( 'Export Settings JSON', 'eosite-rankflow-seo' ); ?></button>
+					</div>
+					<p class="eosite-rflow-muted"><?php esc_html_e( 'Back up or migrate Hygiene, Internal Links, Schema, Redirects, and IndexNow settings as portable JSON.', 'eosite-rankflow-seo' ); ?></p>
+					<div class="eosite-rflow-form-grid">
+						<input type="file" id="eosite-rflow-import-json-file" accept=".json,application/json">
+						<textarea id="eosite-rflow-import-json-text" rows="4" placeholder="<?php esc_attr_e( 'Paste exported RankFlow settings JSON here or pick a .json file above...', 'eosite-rankflow-seo' ); ?>"></textarea>
+						<div><button type="button" class="eosite-rflow-btn eosite-rflow-btn-primary" id="eosite-rflow-import-json-btn"><?php esc_html_e( 'Import Settings JSON', 'eosite-rankflow-seo' ); ?></button></div>
+					</div>
 				</div>
 			</div>
 		</div>

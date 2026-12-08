@@ -201,6 +201,123 @@ class Eosite_Rflow_Schema {
 	}
 
 	/**
+	 * Evaluate Schema.org @graph completeness and emit a structured health score.
+	 *
+	 * @param array<string, mixed>|null $graph Optional pre-built graph payload.
+	 * @return array<string, mixed>
+	 */
+	public static function validate_graph( $graph = null ) {
+		$cfg = self::get_settings();
+		if ( ! is_array( $graph ) ) {
+			$graph = self::build_graph( true );
+		}
+		$nodes = isset( $graph['@graph'] ) && is_array( $graph['@graph'] ) ? $graph['@graph'] : array();
+
+		$entity_node  = null;
+		$website_node = null;
+		$article_node = null;
+		$crumb_node   = null;
+
+		foreach ( $nodes as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$type = (string) ( $node['@type'] ?? '' );
+			if ( in_array( $type, array( 'Organization', 'Person', 'LocalBusiness' ), true ) ) {
+				$entity_node = $node;
+			} elseif ( 'WebSite' === $type ) {
+				$website_node = $node;
+			} elseif ( in_array( $type, array( 'Article', 'TechArticle', 'BlogPosting' ), true ) ) {
+				$article_node = $node;
+			} elseif ( 'BreadcrumbList' === $type ) {
+				$crumb_node = $node;
+			}
+		}
+
+		$has_context = ( 'https://schema.org' === (string) ( $graph['@context'] ?? '' ) );
+		$is_enabled  = ! empty( $cfg['enabled'] );
+		$has_entity  = is_array( $entity_node ) && '' !== trim( (string) ( $entity_node['name'] ?? '' ) ) && '' !== trim( (string) ( $entity_node['url'] ?? '' ) );
+		$has_logo    = is_array( $entity_node ) && '' !== trim( (string) ( $entity_node['logo'] ?? '' ) );
+		$has_website = is_array( $website_node ) && ! empty( $website_node['potentialAction'] );
+		$has_content = is_array( $article_node ) && '' !== trim( (string) ( $article_node['headline'] ?? '' ) );
+		$has_crumbs  = is_array( $crumb_node ) && ! empty( $crumb_node['itemListElement'] );
+		$has_same_as = is_array( $entity_node ) && ! empty( $entity_node['sameAs'] );
+
+		$checks = array(
+			array(
+				'key'    => 'enabled',
+				'label'  => __( 'Schema.org head output enabled', 'eosite-rankflow-seo' ),
+				'ok'     => $is_enabled,
+				'points' => $is_enabled ? 20 : 0,
+				'max'    => 20,
+				'hint'   => __( 'Enable "Output JSON-LD Graph in <head>" so crawlers can read structured data.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'entity',
+				'label'  => __( 'Publisher Entity (@id, name, url)', 'eosite-rankflow-seo' ),
+				'ok'     => $has_context && $has_entity,
+				'points' => ( $has_context && $has_entity ) ? 20 : 0,
+				'max'    => 20,
+				'hint'   => __( 'Provide a valid Publisher Entity Type and Entity Name.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'logo',
+				'label'  => __( 'Publisher Logo URL', 'eosite-rankflow-seo' ),
+				'ok'     => $has_logo,
+				'points' => $has_logo ? 15 : 0,
+				'max'    => 15,
+				'hint'   => __( 'Add a high-res Brand Logo URL for rich Organization/Article snippets.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'search_action',
+				'label'  => __( 'WebSite + Sitelinks SearchAction', 'eosite-rankflow-seo' ),
+				'ok'     => $has_website,
+				'points' => $has_website ? 15 : 0,
+				'max'    => 15,
+				'hint'   => __( 'Enable WebSite SearchAction to advertise site search.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'article',
+				'label'  => __( 'Singular Article / TechArticle Node', 'eosite-rankflow-seo' ),
+				'ok'     => $has_content,
+				'points' => $has_content ? 15 : 0,
+				'max'    => 15,
+				'hint'   => __( 'Select Article, TechArticle, or BlogPosting for singular posts.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'breadcrumbs',
+				'label'  => __( 'BreadcrumbList Navigation Graph', 'eosite-rankflow-seo' ),
+				'ok'     => $has_crumbs,
+				'points' => $has_crumbs ? 10 : 0,
+				'max'    => 10,
+				'hint'   => __( 'Enable BreadcrumbList schema for SERP path display.', 'eosite-rankflow-seo' ),
+			),
+			array(
+				'key'    => 'same_as',
+				'label'  => __( 'Entity sameAs Social Profiles', 'eosite-rankflow-seo' ),
+				'ok'     => $has_same_as,
+				'points' => $has_same_as ? 5 : 0,
+				'max'    => 5,
+				'hint'   => __( 'Add authoritative social/Wikidata profile URLs in sameAs.', 'eosite-rankflow-seo' ),
+			),
+		);
+
+		$score = 0;
+		foreach ( $checks as $chk ) {
+			$score += (int) $chk['points'];
+		}
+		$score = min( 100, max( 0, $score ) );
+
+		return array(
+			'score'  => $score,
+			'grade'  => $score >= 85 ? 'A' : ( $score >= 65 ? 'B' : 'C' ),
+			'valid'  => $has_context && ! empty( $nodes ) && $has_entity && is_array( $website_node ),
+			'nodes'  => count( $nodes ),
+			'checks' => $checks,
+		);
+	}
+
+	/**
 	 * Output consolidated JSON-LD graph cleanly via wp_print_inline_script_tag.
 	 */
 	public static function output_schema_graph() {

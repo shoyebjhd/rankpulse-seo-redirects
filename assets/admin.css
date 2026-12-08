@@ -74,4 +74,13 @@
 .eosite-rflow-mb-fields { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .eosite-rflow-mb-fields label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 12.5px; }
 .eosite-rflow-mb-fields input, .eosite-rflow-mb-fields textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; box-sizing: border-box; }
+.eosite-rflow-health-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.eosite-rflow-health-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.eosite-rflow-health-list li.is-ok { border-color: #bbf7d0; background: #f0fdf4; }
+.eosite-rflow-health-list li.is-warn { border-color: #fde68a; background: #fffbeb; }
+.eosite-rflow-health-list li span { color: #475569; text-align: right; }
+.eosite-rflow-csv-import-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: grid; gap: 8px; }
+.eosite-rflow-csv-import-box h3 { margin: 0; font-size: 13.5px; }
+.eosite-rflow-inline-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eosite-rflow-sep { border: 0; border-top: 1px solid #e2e8f0; margin: 18px 0; }
 @media (max-width: 782px) { .eosite-rflow-two-col, .eosite-rflow-kpi-grid, .eosite-rflow-checklist { grid-template-columns: 1fr; } .eosite-rflow-studio { margin-right: 10px; } .eosite-rflow-hero { padding: 18px; } }

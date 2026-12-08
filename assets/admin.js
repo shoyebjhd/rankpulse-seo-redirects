@@ -246,6 +246,29 @@
 		if (pre && res.preview) {
 			pre.textContent = res.preview;
 		}
+		var scoreEl = document.getElementById('eosite-rflow-schema-score');
+		var checksEl = document.getElementById('eosite-rflow-schema-checks');
+		if (res.health && scoreEl) {
+			scoreEl.textContent = res.health.score + '% (' + res.health.grade + ')';
+			scoreEl.classList.toggle('eosite-rflow-pill-good', res.health.score >= 85);
+			scoreEl.classList.toggle('eosite-rflow-pill-warn', res.health.score < 85);
+		}
+		if (res.health && Array.isArray(res.health.checks) && checksEl) {
+			while (checksEl.firstChild) {
+				checksEl.removeChild(checksEl.firstChild);
+			}
+			res.health.checks.forEach(function (chk) {
+				var li = document.createElement('li');
+				li.className = chk.ok ? 'is-ok' : 'is-warn';
+				var strong = document.createElement('strong');
+				strong.textContent = chk.label || '';
+				var span = document.createElement('span');
+				span.textContent = chk.ok ? ('+' + chk.points + ' pts') : (chk.hint || '');
+				li.appendChild(strong);
+				li.appendChild(span);
+				checksEl.appendChild(li);
+			});
+		}
 	});
 	bindAjaxForm('eosite-rflow-redirect-form', 'save-redirect', true);
 	bindAjaxForm('eosite-rflow-indexnow-cfg-form', 'indexnow-save', false);
@@ -309,6 +332,112 @@
 			smOut.textContent = cfg ? cfg.i18n.checking : 'Checking...';
 			var res = await postRest('audit-sitemap', { sitemap_url: smInput ? smInput.value : '' });
 			smOut.textContent = JSON.stringify(res, null, 2);
+		});
+	}
+
+	// Bulk CSV Redirect Import
+	var csvFile = document.getElementById('eosite-rflow-rd-csv-file');
+	var csvText = document.getElementById('eosite-rflow-rd-csv-text');
+	var csvBtn = document.getElementById('eosite-rflow-rd-csv-btn');
+	if (csvFile && csvText) {
+		csvFile.addEventListener('change', function () {
+			var file = csvFile.files && csvFile.files[0];
+			if (!file) {
+				return;
+			}
+			var reader = new FileReader();
+			reader.onload = function (ev) {
+				csvText.value = String((ev && ev.target && ev.target.result) || '');
+			};
+			reader.readAsText(file);
+		});
+	}
+	if (csvBtn && csvText) {
+		csvBtn.addEventListener('click', async function () {
+			if (!csvText.value.trim()) {
+				showToast('Select a CSV file or paste CSV rows first.');
+				return;
+			}
+			csvBtn.disabled = true;
+			try {
+				var res = await postRest('import-redirects-csv', { csv: csvText.value });
+				showToast(res.message || 'CSV processed.');
+				if (res.imported > 0 || res.updated > 0) {
+					setTimeout(function () { window.location.reload(); }, 650);
+				}
+			} finally {
+				csvBtn.disabled = false;
+			}
+		});
+	}
+
+	// Settings JSON Export & Import
+	var exportJsonBtn = document.getElementById('eosite-rflow-export-json-btn');
+	if (exportJsonBtn && cfg) {
+		exportJsonBtn.addEventListener('click', async function () {
+			exportJsonBtn.disabled = true;
+			try {
+				var res = await fetch(cfg.restRoot + 'export-settings', {
+					method: 'GET',
+					headers: { 'X-WP-Nonce': cfg.nonce }
+				});
+				var data = await res.json();
+				var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				a.href = url;
+				a.download = 'eosite-rankflow-settings.json';
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				URL.revokeObjectURL(url);
+				showToast('RankFlow settings exported.');
+			} finally {
+				exportJsonBtn.disabled = false;
+			}
+		});
+	}
+
+	var importJsonFile = document.getElementById('eosite-rflow-import-json-file');
+	var importJsonText = document.getElementById('eosite-rflow-import-json-text');
+	var importJsonBtn = document.getElementById('eosite-rflow-import-json-btn');
+	if (importJsonFile && importJsonText) {
+		importJsonFile.addEventListener('change', function () {
+			var file = importJsonFile.files && importJsonFile.files[0];
+			if (!file) {
+				return;
+			}
+			var reader = new FileReader();
+			reader.onload = function (ev) {
+				importJsonText.value = String((ev && ev.target && ev.target.result) || '');
+			};
+			reader.readAsText(file);
+		});
+	}
+	if (importJsonBtn && importJsonText) {
+		importJsonBtn.addEventListener('click', async function () {
+			var raw = importJsonText.value.trim();
+			if (!raw) {
+				showToast('Provide exported RankFlow JSON first.');
+				return;
+			}
+			var parsed;
+			try {
+				parsed = JSON.parse(raw);
+			} catch (e) {
+				showToast('Invalid JSON syntax.');
+				return;
+			}
+			importJsonBtn.disabled = true;
+			try {
+				var res = await postRest('import-settings', parsed);
+				showToast(res.message || 'Imported.');
+				if (Array.isArray(res.applied) && res.applied.length > 0) {
+					setTimeout(function () { window.location.reload(); }, 650);
+				}
+			} finally {
+				importJsonBtn.disabled = false;
+			}
 		});
 	}
 })();

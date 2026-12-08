@@ -20,6 +20,7 @@ class Eosite_Rflow_Cli {
 		}
 		WP_CLI::add_command( 'eosite-rflow audit', array( __CLASS__, 'cmd_audit' ) );
 		WP_CLI::add_command( 'eosite-rflow ping', array( __CLASS__, 'cmd_ping' ) );
+		WP_CLI::add_command( 'eosite-rflow export-settings', array( __CLASS__, 'cmd_export_settings' ) );
 	}
 
 	/**
@@ -45,5 +46,13 @@ class Eosite_Rflow_Cli {
 		} else {
 			WP_CLI::warning( $res['message'] );
 		}
+	}
+
+	/**
+	 * Export all RankFlow settings as JSON.
+	 */
+	public static function cmd_export_settings() {
+		$json = wp_json_encode( Eosite_Rflow_Rest::export_settings_payload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+		WP_CLI::line( (string) $json );
 	}
 }

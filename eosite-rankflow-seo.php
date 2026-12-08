@@ -3,7 +3,7 @@
  * Plugin Name:       EOSITE RankFlow – Technical SEO, Schema & IndexNow
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Complete technical SEO suite: live editor SERP pixel preview, bulk meta auditor, automated internal linking & orphan detector, JSON-LD Schema.org graph with WooCommerce Product schema, 301/410 redirects & 404 monitor, IndexNow instant pinging, and head hygiene.
- * Version:           2.5.0
+ * Version:           2.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_RFLOW_VERSION', '2.5.0' );
+define( 'EOSITE_RFLOW_VERSION', '2.6.0' );
 define( 'EOSITE_RFLOW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EOSITE_RFLOW_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_RFLOW_BASENAME', plugin_basename( __FILE__ ) );

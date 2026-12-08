@@ -4,7 +4,7 @@ Tags: seo audit, schema markup, internal links, redirects, indexnow
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,8 +39,9 @@ Run automated SEO audits or push newly deployed URLs to IndexNow from the comman
 
 `wp eosite-rflow audit`
 `wp eosite-rflow ping https://example.com/new-guide/`
+`wp eosite-rflow export-settings`
 
-Admin REST routes live under `eosite-rflow/v1` (`/save-meta`, `/autofill`, `/import-meta`, `/save-link`, `/save-redirect`, `/save-schema`, `/save-indexnow`, `/ping-indexnow`), plus Gutenberg REST meta keys `_eosite_rflow_meta_title`, `_eosite_rflow_meta_desc`, `_eosite_rflow_focus_kw`, and `_eosite_rflow_noindex`.
+Admin REST routes live under `eosite-rflow/v1` (`/save-meta`, `/autofill-desc`, `/import-meta`, `/save-link-rule`, `/save-redirect`, `/import-redirects-csv`, `/save-schema`, `/schema-health`, `/indexnow-save`, `/indexnow-submit`, `/export-settings`, `/import-settings`), plus Gutenberg REST meta keys `_eosite_rflow_meta_title`, `_eosite_rflow_meta_desc`, `_eosite_rflow_focus_kw`, and `_eosite_rflow_noindex`.
 
 == External services ==
 
@@ -92,6 +93,11 @@ Yes. Redirect path matching strips the WordPress home path cleanly before evalua
 
 == Changelog ==
 
+= 2.6.0 =
+* Added in-memory **Redirect CSV Bulk Import** (`POST /eosite-rflow/v1/import-redirects-csv`) using `str_getcsv` + `preg_split` (zero `fopen()`), validating source paths, target URLs, self-redirect loops, and `301`/`302`/`410` codes with Studio UI upload & paste support.
+* Added `Eosite_Rflow_Schema::validate_graph()` completeness scorer (`0-100%` grade + actionable checks) rendered live in the Schema.org Graph Studio tab.
+* Added portable **Settings JSON Export & Import** REST endpoints (`GET /export-settings`, `POST /import-settings`), Studio UI controls, and WP-CLI `wp eosite-rflow export-settings`.
+
 = 2.5.0 =
 * Added native **Gutenberg Block Editor SEO Sidebar** (`PluginDocumentSettingPanel`) with REST-registered post meta (`_eosite_rflow_meta_title`, `_eosite_rflow_meta_desc`, `_eosite_rflow_focus_kw`, `_eosite_rflow_noindex`) and per-post `wp_robots` `noindex` enforcement.
 * Refactored CSV SERP audit export to an in-memory RFC 4180 builder eliminating raw `fopen()` stream calls while maintaining formula-injection neutralization.
@@ -110,6 +116,9 @@ Yes. Redirect path matching strips the WordPress home path cleanly before evalua
 * Added Automated Internal Linking, Orphan Content Detector, and JSON-LD `@graph` builder.
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Adds in-memory Redirect CSV bulk import, Schema.org completeness scoring, portable JSON settings export/import, and `wp eosite-rflow export-settings`.
 
 = 2.5.0 =
 Adds the native Gutenberg Block Editor SEO Sidebar with per-post noindex support, memory-only RFC 4180 CSV exports, and full WordPress 7.1 compatibility.

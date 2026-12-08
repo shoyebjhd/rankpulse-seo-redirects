@@ -3,20 +3,21 @@
 ![WordPress 6.2–7.1](https://img.shields.io/badge/WordPress-6.2%E2%80%937.1-21759b?style=flat-square)
 ![PHP 7.4–8.3](https://img.shields.io/badge/PHP-7.4%E2%80%938.3-777bb4?style=flat-square)
 ![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-10b981?style=flat-square)
-![Release v2.5.0](https://img.shields.io/badge/Release-v2.5.0-6366f1?style=flat-square)
+![Release v2.6.0](https://img.shields.io/badge/Release-v2.6.0-6366f1?style=flat-square)
 
-All-in-one WordPress technical SEO suite: Gutenberg SEO sidebar, bulk meta auditor, internal linking, JSON-LD & WooCommerce schema, 301/410 & IndexNow.
+All-in-one WordPress technical SEO suite: Gutenberg SEO sidebar, Schema completeness validator, CSV redirect bulk import, internal linker & IndexNow.
 
-- **Direct WordPress Install ZIP (v2.5.0):** [eosite-rankflow-seo.zip](https://github.com/shoyebjhd/rankpulse-seo-redirects/releases/latest/download/eosite-rankflow-seo.zip)
+- **Direct WordPress Install ZIP (v2.6.0):** [eosite-rankflow-seo.zip](https://github.com/shoyebjhd/rankpulse-seo-redirects/releases/latest/download/eosite-rankflow-seo.zip)
+- **Try Live in Browser (WordPress Playground):** [Launch Interactive Demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/shoyebjhd/rankpulse-seo-redirects/main/.wordpress-org/blueprints/blueprint.json)
 - **EOSITE Open-Source Hub & Companion Tools:** [https://eosite.com/open-source/#eosite-rankflow-seo](https://eosite.com/open-source/#eosite-rankflow-seo)
 - **Plugin Slug / Text Domain:** `eosite-rankflow-seo`
 - **Author:** [Abdullah Al Shoyeb](https://eosite.com/about/) (`@abdullahalshoyeb` / `@shoyebjhd`)
 
-## Highlights in v2.5.0
+## Highlights in v2.6.0
 
-- New in v2.5.0: Native **Gutenberg Block Editor SEO Sidebar** (`PluginDocumentSettingPanel`) with REST-registered meta keys and per-post `wp_robots` `noindex` toggle
-- Refactored CSV SERP audit export to pure in-memory RFC 4180 builder with formula-injection neutralization (zero `fopen()`)
-- Unifies Bulk SERP Pixel Auditor, Internal Linker & Orphan Detector, JSON-LD `@graph` + WooCommerce Product schema, wildcard 301/410 redirects, 404 monitor, and IndexNow
+- New in v2.6.0: **In-Memory CSV Bulk Redirect Import/Export**, **JSON-LD `@graph` Completeness Scorer**, and **Settings Blueprint JSON Export/Import**
+- Native Gutenberg Block Editor SEO Sidebar (`PluginDocumentSettingPanel`) with REST-registered meta keys and per-post `wp_robots` `noindex`
+- Unifies Bulk SERP Pixel Auditor, Internal Linker & Orphan Detector, JSON-LD `@graph` + WooCommerce Product schema, 301/410 router, and IndexNow
 - WordPress 7.1 + PHP 8.3 verified: 0 PCP errors, 0 warnings
 
 ## Quick Installation

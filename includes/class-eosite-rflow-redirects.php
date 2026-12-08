@@ -137,6 +137,151 @@ class Eosite_Rflow_Redirects {
 	}
 
 	/**
+	 * Parse and upsert redirect rules from an in-memory CSV string (zero fopen).
+	 *
+	 * @param string $csv_text Raw CSV contents (`source,target,code[,hits]`).
+	 * @return array<string, mixed>
+	 */
+	public static function import_csv( $csv_text ) {
+		$lines = preg_split( '/\R/', (string) $csv_text );
+		if ( ! is_array( $lines ) ) {
+			$lines = array();
+		}
+
+		$rules    = self::get_rules();
+		$imported = 0;
+		$updated  = 0;
+		$skipped  = 0;
+		$errors   = array();
+		$row_num  = 0;
+
+		foreach ( $lines as $raw_line ) {
+			$line = trim( (string) $raw_line );
+			if ( '' === $line ) {
+				continue;
+			}
+			++$row_num;
+			$cols = str_getcsv( $line );
+			if ( ! is_array( $cols ) || empty( $cols ) ) {
+				++$skipped;
+				continue;
+			}
+
+			$col0 = trim( (string) ( $cols[0] ?? '' ) );
+			$col1 = trim( (string) ( $cols[1] ?? '' ) );
+			if ( 1 === $row_num && 'source' === strtolower( $col0 ) && 'target' === strtolower( $col1 ) ) {
+				continue;
+			}
+
+			if ( preg_match( '#^https?://#i', $col0 ) ) {
+				$source = self::normalize_path( $col0 );
+			} else {
+				$source = '/' . ltrim( sanitize_text_field( $col0 ), '/' );
+			}
+
+			$code_raw = isset( $cols[2] ) && '' !== trim( (string) $cols[2] ) ? trim( (string) $cols[2] ) : '301';
+			$code     = ctype_digit( $code_raw ) ? (int) $code_raw : 0;
+			if ( ! in_array( $code, array( 301, 302, 410 ), true ) ) {
+				++$skipped;
+				$errors[] = sprintf(
+					/* translators: 1: row number, 2: status code. */
+					__( 'Row %1$d: invalid status code "%2$s" (expected 301, 302, or 410).', 'eosite-rankflow-seo' ),
+					$row_num,
+					sanitize_text_field( $code_raw )
+				);
+				continue;
+			}
+
+			if ( '' === $col0 || '/' === $source ) {
+				++$skipped;
+				$errors[] = sprintf(
+					/* translators: %d: row number. */
+					__( 'Row %d: invalid or root source path.', 'eosite-rankflow-seo' ),
+					$row_num
+				);
+				continue;
+			}
+
+			$target = '';
+			if ( 410 !== $code ) {
+				if ( '' === $col1 ) {
+					++$skipped;
+					$errors[] = sprintf(
+						/* translators: %d: row number. */
+						__( 'Row %d: target URL/path is required for 301/302.', 'eosite-rankflow-seo' ),
+						$row_num
+					);
+					continue;
+				}
+				if ( preg_match( '#^https?://#i', $col1 ) ) {
+					if ( ! wp_http_validate_url( $col1 ) ) {
+						++$skipped;
+						$errors[] = sprintf(
+							/* translators: %d: row number. */
+							__( 'Row %d: invalid target URL.', 'eosite-rankflow-seo' ),
+							$row_num
+						);
+						continue;
+					}
+					$target      = esc_url_raw( $col1 );
+					$target_path = self::normalize_path( (string) wp_parse_url( $target, PHP_URL_PATH ) );
+					$target_host = strtolower( (string) wp_parse_url( $target, PHP_URL_HOST ) );
+					$site_host   = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+					if ( $target_host === $site_host && strtolower( $target_path ) === strtolower( $source ) ) {
+						++$skipped;
+						$errors[] = sprintf(
+							/* translators: %d: row number. */
+							__( 'Row %d: self-redirect loop detected.', 'eosite-rankflow-seo' ),
+							$row_num
+						);
+						continue;
+					}
+				} else {
+					$target = '/' . ltrim( sanitize_text_field( $col1 ), '/' );
+					if ( strtolower( $target ) === strtolower( $source ) ) {
+						++$skipped;
+						$errors[] = sprintf(
+							/* translators: %d: row number. */
+							__( 'Row %d: self-redirect loop detected.', 'eosite-rankflow-seo' ),
+							$row_num
+						);
+						continue;
+					}
+				}
+			}
+
+			$id   = 'rd_' . substr( md5( strtolower( $source ) ), 0, 10 );
+			$hits = isset( $cols[3] ) ? absint( $cols[3] ) : 0;
+			if ( isset( $rules[ $id ] ) ) {
+				++$updated;
+				$hits = max( $hits, (int) ( $rules[ $id ]['hits'] ?? 0 ) );
+			} else {
+				++$imported;
+			}
+
+			$rules[ $id ] = array(
+				'id'     => $id,
+				'source' => $source,
+				'target' => $target,
+				'code'   => $code,
+				'hits'   => $hits,
+			);
+		}
+
+		if ( $imported > 0 || $updated > 0 ) {
+			update_option( EOSITE_RFLOW_OPT_REDIRECTS, $rules, false );
+		}
+
+		return array(
+			'imported' => $imported,
+			'updated'  => $updated,
+			'skipped'  => $skipped,
+			'errors'   => array_slice( $errors, 0, 20 ),
+			'total'    => count( $rules ),
+		);
+	}
+
+	/**
 	 * Match incoming path against redirects or log legitimate 404 misses.
 	 */
 	public static function handle_request() {
