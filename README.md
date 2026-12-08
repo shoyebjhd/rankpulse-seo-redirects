@@ -1,5 +1,6 @@
 # EOSITE RankFlow – Technical SEO, Schema & IndexNow
 
+[![Plugin CI](https://github.com/shoyebjhd/rankpulse-seo-redirects/actions/workflows/ci.yml/badge.svg)](https://github.com/shoyebjhd/rankpulse-seo-redirects/actions/workflows/ci.yml)
 ![WordPress 6.2–7.1](https://img.shields.io/badge/WordPress-6.2%E2%80%937.1-21759b?style=flat-square)
 ![PHP 7.4–8.3](https://img.shields.io/badge/PHP-7.4%E2%80%938.3-777bb4?style=flat-square)
 ![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-10b981?style=flat-square)
@@ -15,9 +16,9 @@ All-in-one WordPress technical SEO suite: Gutenberg SEO sidebar, Schema complete
 
 ## Highlights in v2.6.0
 
-- New in v2.6.0: **In-Memory CSV Bulk Redirect Import/Export**, **JSON-LD `@graph` Completeness Scorer**, and **Settings Blueprint JSON Export/Import**
-- Native Gutenberg Block Editor SEO Sidebar (`PluginDocumentSettingPanel`) with REST-registered meta keys and per-post `wp_robots` `noindex`
-- Unifies Bulk SERP Pixel Auditor, Internal Linker & Orphan Detector, JSON-LD `@graph` + WooCommerce Product schema, 301/410 router, and IndexNow
+- In-Memory CSV Bulk Redirect Import/Export, JSON-LD `@graph` Completeness Scorer, and Settings Blueprint JSON Export/Import
+- Native Gutenberg Block Editor SEO Sidebar (`PluginDocumentSettingPanel`) with per-post `wp_robots` `noindex`
+- GitHub Actions PHP 7.4–8.3 CI + CORS-safe WordPress Playground (`git:directory`) live demo blueprint
 - WordPress 7.1 + PHP 8.3 verified: 0 PCP errors, 0 warnings
 
 ## Quick Installation
